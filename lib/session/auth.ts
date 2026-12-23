@@ -1,11 +1,12 @@
 import "server-only";
 import { cookies, headers } from "next/headers";
+import { io } from "next/cache";
 import { createHash, randomBytes } from "node:crypto";
 import { hash, verify } from "@node-rs/argon2";
 import * as store from "./store";
 
 export const COOKIE = "session_id";
-const TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const TTL_MS = 5 * 60 * 1000; // 5 minutes
 
 // Argon2id with the library defaults (OWASP-aligned: 19 MiB, t=2, p=1).
 export const hashPassword = (pw: string) => hash(pw);
@@ -42,6 +43,7 @@ export async function createSession(userId: number) {
 
 /** Returns the current session + user, or null. Every call hits the DB (that's what "stateful" means). */
 export async function getSession() {
+  await io(); // expiry check reads the clock, so opt this out of prerendering (request time only)
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   const idHash = sha256(token);

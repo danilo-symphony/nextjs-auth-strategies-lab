@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session/auth";
 import { listSessions } from "@/lib/session/store";
+import { describeDevice } from "@/lib/session/device";
 import { logout, revokeOtherSessions } from "@/lib/session/actions";
 import { Explainer } from "@/components/Explainer";
 
@@ -47,7 +48,7 @@ async function Protected() {
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-medium">Your active sessions ({all.length})</h2>
           <form action={revokeOtherSessions}>
-            <button className="rounded-md border border-zinc-400 px-3 py-1.5 text-sm">Revoke all others</button>
+            <button type="submit" className="rounded-md border border-zinc-400 px-3 py-1.5 text-sm">Revoke all others</button>
           </form>
         </div>
         <ul className="space-y-1 text-sm">
@@ -55,7 +56,7 @@ async function Protected() {
             <li key={s.id_hash} className="flex justify-between gap-4">
               <span className="truncate text-zinc-600 dark:text-zinc-400">
                 {s.id_hash === row.id_hash && <b className="mr-1 text-green-600">this one ·</b>}
-                {s.user_agent ?? "unknown"}
+                {describeDevice(s.user_agent)}
               </span>
               <span className="shrink-0">{fmt(s.created_at)}</span>
             </li>
@@ -66,7 +67,7 @@ async function Protected() {
 
       <Explainer>
         <p>Open DevTools → Application → Cookies: <code>session_id</code> is <code>HttpOnly</code>, so JavaScript can’t read it.</p>
-        <p>Inspect the DB: <code>sqlite3 data/lab.db "select * from sessions"</code>.</p>
+        <p>Inspect the DB: <code>sqlite3 data/lab.db &quot;select * from sessions&quot;</code>.</p>
       </Explainer>
     </>
   );
