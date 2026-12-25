@@ -13,7 +13,7 @@ export function Dashboard() {
   const [token, setToken] = useState<string | null>(null);
   const [me, setMe] = useState<Me>();
   const [log, setLog] = useState<string[]>([]);
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState(0);
   const [stale, setStale] = useState<string | null>(null); // token kept after logout
 
   const note = (s: string) => setLog((l) => [`${new Date().toLocaleTimeString()}  ${s}`, ...l].slice(0, 8));
@@ -44,8 +44,13 @@ export function Dashboard() {
   }, [load, router]);
 
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(id);
+    const tick = () => setNow(Date.now());
+    const first = setTimeout(tick, 0);
+    const id = setInterval(tick, 1000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(id);
+    };
   }, []);
 
   if (!token) return <p className="text-sm text-zinc-500">Loading…</p>;
