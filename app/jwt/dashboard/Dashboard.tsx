@@ -14,7 +14,6 @@ export function Dashboard() {
   const [me, setMe] = useState<Me>();
   const [log, setLog] = useState<string[]>([]);
   const [now, setNow] = useState(0);
-  const [stale, setStale] = useState<string | null>(null); // token kept after logout
 
   const note = (s: string) => setLog((l) => [`${new Date().toLocaleTimeString()}  ${s}`, ...l].slice(0, 8));
 
@@ -66,9 +65,8 @@ export function Dashboard() {
   }
   async function logout() {
     await post("/api/jwt/logout");
-    setStale(token);
     setAccessToken(null);
-    note("POST /api/jwt/logout → refresh cookie cleared. Old access token was NOT invalidated.");
+    router.replace("/jwt");
   }
 
   return (
@@ -93,7 +91,6 @@ export function Dashboard() {
         <p className="mt-2 break-all font-mono text-xs text-zinc-500">{token}</p>
         <div className="mt-3 flex gap-2">
           <button onClick={() => load(token)} className={btn}>Call protected API with this token</button>
-          {stale && <button onClick={() => load(stale)} className={btn}>Call API with token from before logout</button>}
         </div>
       </section>
 
@@ -104,9 +101,8 @@ export function Dashboard() {
 
       <Explainer title="Things to try">
         <p>1. Wait 60s, then click “Call protected API”: 401, because the token expired. Click “Refresh token” to get a new one.</p>
-        <p>2. Log out, then click “Call API with token from before logout”: it still works until expiry. That is the cost of statelessness. (Stage 2 sessions revoke instantly.)</p>
-        <p>3. Reload the page: the memory token is gone; the HttpOnly refresh cookie gets a new one. After logout, reload sends you back to login.</p>
-        <p>4. From a terminal: <code>curl -H &quot;Authorization: Bearer &lt;token&gt;&quot; localhost:3000/api/jwt/me</code>.</p>
+        <p>2. Copy the access token, log out, then call the API from a terminal with <code>curl -H &quot;Authorization: Bearer &lt;token&gt;&quot; localhost:3000/api/jwt/me</code>: it still works until it expires. That is the cost of statelessness. (Stage 2 sessions revoke instantly.)</p>
+        <p>3. Reload the page: the memory token is gone; the HttpOnly refresh cookie gets a new one.</p>
       </Explainer>
     </>
   );
