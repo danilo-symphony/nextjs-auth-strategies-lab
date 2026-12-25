@@ -25,7 +25,10 @@ async function Protected() {
         </form>
       </div>
       <section className="flex items-center gap-4 rounded-xl border border-zinc-300 p-5 dark:border-zinc-700">
-        {user.avatar_url && /* eslint-disable-next-line @next/next/no-img-element */ <img src={user.avatar_url} alt="" width={64} height={64} className="rounded-full" />}
+        {user.avatar_url && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={user.avatar_url} alt="" width={64} height={64} className="rounded-full" />
+        )}
         <div>
           <p className="text-lg font-medium">{user.name ?? user.login}</p>
           <p className="text-sm text-zinc-500">@{user.login} · {user.email ?? "no public email"}</p>

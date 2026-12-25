@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Auth Strategies Lab
 
-## Getting Started
+One Next.js app, four ways to log in, four protected pages.
 
-First, run the development server:
+| Route | Strategy | Highlights |
+|---|---|---|
+| `/session` | Stateful session | Email + password (Argon2id), server-side sessions table, instant revoke |
+| `/jwt` | Stateless JWT | 60s access token (memory) + 7d refresh cookie, Bearer-protected API |
+| `/oauth` | OAuth 2.0 | GitHub, hand-rolled authorization code flow with PKCE + `state` |
+| `/passkey` | Passkeys | WebAuthn via `@simplewebauthn`, usernameless login |
+| `/compare` | Comparison table | Trade-offs and demo shortcuts |
+
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # then fill in values
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Use `localhost` (not `127.0.0.1`) — passkeys are bound to the domain.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### `.env.local`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `JWT_SECRET` — required. `openssl rand -base64 48`
+- `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` — only for `/oauth`. Create an OAuth App at github.com/settings/developers with callback URL `http://localhost:3000/api/oauth/callback`.
+- `PASSKEY_ORIGIN`, `PASSKEY_RP_ID` — optional, set when deploying.
 
-## Learn More
+## Data
 
-To learn more about Next.js, take a look at the following resources:
+SQLite at `data/lab.db` (gitignored), created on first use. Each strategy has its own tables. Inspect with `sqlite3 data/lab.db ".tables"`. Delete the file to reset.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Layout
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+app/<strategy>/            login page + dashboard (protected)
+app/api/<strategy>/        route handlers (jwt, oauth, passkey)
+lib/<strategy>/            store (DB), auth helpers, server actions
+```
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This is a teaching demo, not production code. See the shortcuts list on `/compare`.

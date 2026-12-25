@@ -2,23 +2,24 @@
 
 import { redirect } from "next/navigation";
 import * as store from "./store";
-import { createSession, destroySession, getSession, hashPassword, verifyPassword } from "./auth";
+import { createSession, destroySession, getSession } from "./auth";
+import { hashPassword, validatePassword, verifyPassword } from "@/lib/password";
+import { isValidEmail, normalizeEmail } from "@/lib/validation";
 
 export type FormState = { error?: string } | undefined;
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 function read(formData: FormData) {
   return {
-    email: String(formData.get("email") ?? "").trim().toLowerCase(),
+    email: normalizeEmail(formData.get("email")),
     password: String(formData.get("password") ?? ""),
   };
 }
 
 export async function register(_: FormState, formData: FormData): Promise<FormState> {
   const { email, password } = read(formData);
-  if (!EMAIL_RE.test(email)) return { error: "Enter a valid email." };
-  if (password.length < 8) return { error: "Password must be at least 8 characters." };
+  if (!isValidEmail(email)) return { error: "Enter a valid email." };
+  const pwError = validatePassword(password);
+  if (pwError) return { error: pwError };
   if (store.findUserByEmail(email)) return { error: "That email is already registered." };
 
   const userId = store.insertUser(email, await hashPassword(password));

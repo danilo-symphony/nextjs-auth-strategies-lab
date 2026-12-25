@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createHash, randomBytes } from "node:crypto";
+import { cookieOptions } from "@/lib/cookies";
 import { ATTEMPT_COOKIE, githubConfigured, redirectUri, signLoginAttempt } from "@/lib/oauth/auth";
 
 // Step 1: send the user to GitHub with a CSRF `state` and a PKCE challenge.
@@ -22,12 +23,7 @@ export async function GET(req: Request) {
   }).toString();
 
   const res = NextResponse.redirect(url);
-  res.cookies.set(ATTEMPT_COOKIE, await signLoginAttempt({ state, verifier }), {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax", // must be Lax: the callback is a cross-site top-level redirect from github.com
-    path: "/api/oauth",
-    maxAge: 600,
-  });
+  res.cookies.set(ATTEMPT_COOKIE, await signLoginAttempt({ state, verifier }), // SameSite must be Lax: the callback is a cross-site top-level redirect from github.com
+    cookieOptions({ maxAge: 600, path: "/api/oauth" }));
   return res;
 }

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
+import { cookieOptions } from "@/lib/cookies";
 import { SESSION_COOKIE, ATTEMPT_COOKIE, readLoginAttempt, redirectUri, signSession } from "@/lib/oauth/auth";
 import { upsertUser } from "@/lib/oauth/store";
 
@@ -47,12 +48,6 @@ export async function GET(req: Request) {
 
   const res = NextResponse.redirect(`${origin}/oauth/dashboard`);
   res.cookies.set(ATTEMPT_COOKIE, "", { path: "/api/oauth", maxAge: 0 });
-  res.cookies.set(SESSION_COOKIE, await signSession(user.id), {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: 24 * 60 * 60,
-  });
+  res.cookies.set(SESSION_COOKIE, await signSession(user.id), cookieOptions({ maxAge: 24 * 60 * 60 }));
   return res;
 }

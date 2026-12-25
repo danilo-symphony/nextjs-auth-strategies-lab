@@ -2,22 +2,11 @@ import "server-only";
 import { cookies, headers } from "next/headers";
 import { io } from "next/cache";
 import { createHash, randomBytes } from "node:crypto";
-import { hash, verify } from "@node-rs/argon2";
+import { cookieOptions } from "@/lib/cookies";
 import * as store from "./store";
 
 export const COOKIE = "session_id";
 const TTL_MS = 5 * 60 * 1000; // 5 minutes
-
-// Argon2id with the library defaults (OWASP-aligned: 19 MiB, t=2, p=1).
-export const hashPassword = (pw: string) => hash(pw);
-
-// Verified against this when the email is unknown so response time doesn't reveal which emails exist.
-let dummyHash: Promise<string> | undefined;
-export async function verifyPassword(userHash: string | undefined, pw: string) {
-  const h = userHash ?? (await (dummyHash ??= hash("dummy-password")));
-  const ok = await verify(h, pw).catch(() => false);
-  return ok && !!userHash;
-}
 
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 
@@ -32,13 +21,7 @@ export async function createSession(userId: number) {
     expires_at: now + TTL_MS,
     user_agent: (await headers()).get("user-agent"),
   });
-  (await cookies()).set(COOKIE, token, {
-    httpOnly: true, // JS can't read it (XSS-safe)
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax", // CSRF mitigation
-    path: "/",
-    maxAge: TTL_MS / 1000,
-  });
+  (await cookies()).set(COOKIE, token, cookieOptions({ maxAge: TTL_MS / 1000 })); // HttpOnly (XSS-safe) + SameSite=Lax (CSRF mitigation)
 }
 
 /** Returns the current session + user, or null. Every call hits the DB (that's what "stateful" means). */

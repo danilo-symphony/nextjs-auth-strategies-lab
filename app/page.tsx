@@ -17,13 +17,13 @@ export default function Home() {
           >
             <div className="flex items-baseline justify-between">
               <h2 className="text-lg font-medium">{s.title}</h2>
-              <span className="text-xs text-zinc-500">{s.status}</span>
             </div>
             <p className="text-sm text-zinc-500">{s.subtitle}</p>
             <p className="mt-3 text-sm">{s.blurb}</p>
           </Link>
         ))}
       </div>
+      <Link href="/compare" className="mt-8 inline-block text-sm underline">Compare all four side by side →</Link>
     </main>
   );
 }
